@@ -39,6 +39,7 @@ packages=(
   zoxide
   ripgrep
   fzf
+  kitty
   util-linux-user   # provides chsh on Fedora
   eza 
   clang
@@ -126,8 +127,9 @@ if (( DRY_RUN )); then
   log "[dry-run] copy dotfiles from $dir into ~"
 else
   log "copying dotfiles"
-  git -C "$dir" submodule update --init --recursive
-  cp -r "$dir/fzf-tab" "$dir/fast-syntax-highlighting" ~/
+  # zsh plugins sourced from ~ by .zshrc (cloned directly, so no submodule checkout needed)
+  [[ -d ~/fzf-tab ]] || git clone --depth 1 https://github.com/Aloxaf/fzf-tab ~/fzf-tab
+  [[ -d ~/fast-syntax-highlighting ]] || git clone --depth 1 https://github.com/zdharma-continuum/fast-syntax-highlighting ~/fast-syntax-highlighting
   cp "$dir"/.zshrc "$dir"/.zprofile "$dir"/.gitconfig "$dir"/.tmux.conf "$dir"/.vsvimrc ~/
   mkdir -p ~/.config/kitty ~/.zsh/cache ~/scrips ~/.local/bin
   cp "$dir/starship.toml" ~/.config/starship.toml

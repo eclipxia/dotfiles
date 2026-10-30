@@ -5,6 +5,8 @@ unset SSH_AUTH_SOCK
 source ~/fzf-tab/fzf-tab.plugin.zsh
 if type brew &>/dev/null; then
 source $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+elif [ -f /run/current-system/sw/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]; then
+source /run/current-system/sw/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 else
 source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 fi
