@@ -1,7 +1,37 @@
 stty -ixon
-set rtp+=/opt/homebrew/opt/fzf
 unset SSH_AGENT_PID
 unset SSH_AUTH_SOCK
+bindkey -v
+
+# completion system (must come before fzf-tab)
+FPATH=/usr/share/zsh/site-functions:$FPATH
+[[ -n "$(command -v brew)" ]] && FPATH=$(brew --prefix)/share/zsh-completions:$FPATH
+autoload -Uz compinit
+compinit -d ~/.zsh/cache/zcompdump
+zmodload zsh/complist
+zstyle ':completion:*' menu no
+zstyle ':completion:*' group-name ''
+zstyle ':completion:*:descriptions' format '[%d]'
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+# drop the green/blue backgrounds LS_COLORS gives world-writable (ow/tw) and sticky (st) dirs
+_lsc=(${(s.:.)LS_COLORS})
+_lsc=(${_lsc:#(tw|ow|st)=*} 'tw=01;34' 'ow=01;34' 'st=01;34')
+zstyle ':completion:*' list-colors $_lsc
+export LS_COLORS=${(j.:.)_lsc}
+unset _lsc
+zstyle ':fzf-tab:*' switch-group '<' '>'
+zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --color=always --icons=always $realpath 2>/dev/null'
+
+# fzf colors (explicit hex: kitty's color8 is black on a black bg, so defaults vanish)
+export FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS \
+--color=fg:#abb2bf,bg:#000000,hl:#4aa5f0 \
+--color=fg+:#e6e6e6,bg+:#2c313a,hl+:#61afef \
+--color=info:#d18f52,prompt:#c162de,pointer:#e05561 \
+--color=marker:#8cc265,spinner:#42b3c2,header:#5c6370 \
+--color=border:#3e4451,gutter:#000000,label:#abb2bf,query:#e6e6e6"
+
+# fzf keybindings first, then fzf-tab, then plugins that wrap widgets
+source <(fzf --zsh)
 source ~/fzf-tab/fzf-tab.plugin.zsh
 if type brew &>/dev/null; then
 source $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh
@@ -11,25 +41,8 @@ else
 source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 fi
 source ~/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
-source <(fzf --zsh)
-if type brew &>/dev/null; then
-FPATH=$(brew --prefix)/share/zsh-completions:$FPATH
-
-autoload -Uz compinit
-compinit
-fi
-bindkey -v
 eval "$(starship init zsh)"
 eval "$(zoxide init zsh)"
-# Enable Zsh completion system
-autoload -Uz compinit
-compinit -d ~/.zsh/cache/zcompdump
-# Make completion menus nicer
-zmodload zsh/complist
-zstyle ':completion:*' menu select
-zstyle ':completion:*' group-name ''
-zstyle ':completion:*:descriptions' format '%B%d%b'
-zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
 source ~/scrips/project-fzf.sh
 export MANPAGER='nvim +Man!'
 alias rebuild="sudo -H nix run nix-darwin#darwin-rebuild -- switch --flake ~/.config/nix-darwin
@@ -46,6 +59,7 @@ alias l3='eza --color always --icons --hyperlink --group-directories-first --tre
 alias ll='eza --color always --icons --hyperlink --group-directories-first --tree --level=1 --long --header --inode --links'
 alias la='eza --color always --icons --hyperlink --group-directories-first --tree --level=1 --long --header --inode --links --all'
 alias brew-updrade="brew upgrade; brew cleanup"
+alias javaInstalled='ls ~/.sdkman/candidates/java | grep -v "^current$"'
 export PATH="/opt/homebrew/opt/tcl-tk/bin:$PATH"
 export LDFLAGS="-L/opt/homebrew/opt/tcl-tk/lib"
 export CPPFLAGS="-I/opt/homebrew/opt/tcl-tk/include"
@@ -101,3 +115,6 @@ alias pvim='NVIM_LANG=python nvim'
 alias sqlvim='NVIM_LANG=sql nvim'
 alias webvim='NVIM_LANG=web nvim'
 alias cvim='NVIM_LANG=c nvim'
+export PATH="$PATH:/opt/mssql-tools18/bin"
+
+alias live-server="npx live-server"

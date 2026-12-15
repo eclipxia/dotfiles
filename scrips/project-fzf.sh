@@ -1,8 +1,4 @@
 _fz_activate_venv() {
-    if [ -n "$VIRTUAL_ENV" ]; then
-        deactivate
-    fi
-
     if [ -f "./venv/bin/activate" ]; then
         source "./venv/bin/activate"
     elif [ -f "./.venv/bin/activate" ]; then
@@ -45,8 +41,13 @@ fzg() {
     # If this dir is a <repo>/<branch> worktree layout, the dir is named after
     # its own checked-out branch -- use the parent as the repo name. Otherwise
     # (plain, non-worktree clone) the dir itself is the repo name.
-    local reponame
-    if [ "$(basename "$repo")" = "$(git branch --show-current)" ]; then
+    # Prefer the git project name from the origin remote URL when there is one.
+    local reponame remote_url
+    remote_url="$(git remote get-url origin 2>/dev/null)"
+    if [ -n "$remote_url" ]; then
+        remote_url="${remote_url%/}"; remote_url="${remote_url%.git}"
+        reponame="${remote_url##*[/:]}"
+    elif [ "$(basename "$repo")" = "$(git branch --show-current)" ]; then
         reponame="$(basename "$(dirname "$repo")")"
     else
         reponame="$(basename "$repo")"
@@ -63,6 +64,18 @@ fzg() {
 
     if [ -z "$wt_path" ]; then
         wt_path="$(dirname "$repo")/$branch"
+        # The sibling dir may already exist holding a different branch (e.g.
+        # <repo>/main checked out on another branch). Pick a free name instead
+        # of failing with "already exists".
+        if [ -e "$wt_path" ]; then
+            local base="$wt_path" n=2
+            wt_path="${base}-wt"
+            while [ -e "$wt_path" ]; do
+                wt_path="${base}-wt${n}"
+                n=$((n + 1))
+            done
+            echo "fzg: $base is taken by another branch; using $wt_path" >&2
+        fi
         git worktree add "$wt_path" "$branch" || return
     fi
 

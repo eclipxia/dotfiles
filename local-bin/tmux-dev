@@ -19,7 +19,18 @@ else
   dir="$PWD"
 fi
 
-session="${2:-$(basename "$dir")}"
+# Default session name: git project name (origin remote), else the folder name.
+project_name() {
+  local u
+  u="$(git -C "$dir" remote get-url origin 2>/dev/null || true)"
+  if [ -n "$u" ]; then
+    u="${u%/}"; u="${u%.git}"; printf %s "${u##*[/:]}"
+  else
+    basename "$dir"
+  fi
+}
+session="${2:-$(project_name)}"
+session="${session//[.:]/_}"   # tmux disallows . and : in session names
 
 if tmux has-session -t "$session" 2>/dev/null; then
   exec tmux attach-session -t "$session"

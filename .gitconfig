@@ -66,17 +66,18 @@
 
   wl = worktree list
   wa = "! f(){ git worktree add ../$1 $1; }; f"
+  war = "! f(){ b=$1; p=${2:-../$1}; git fetch origin $b && git worktree add --track -b $b $p origin/$b; }; f"
   wr = worktree remove
   wrm = "! git wr"
   wmv = worktree move
-  wnew = "! f(){ git worktree add ../$1; cd ../$1; git push --set-upstream origin $1; }; f"
-  wc = "! f(){ PROJ=$(printf $1 | sed -e 's|.*/||' | sed -e 's|.git||'); mkdir $PROJ; cd $PROJ; if git ls-remote $1 | grep -q "main"; then BRANCH="main"; elif git ls-remote $1 | grep -q "master"; then BRANCH="master"; elif git ls-remote $1 | grep -q "trunk"; then BRANCH="trunk"; fi; git clone $1 $BRANCH; }; f"
+  wnew = "! f(){ git fetch -q origin && git worktree add -b \"$1\" \"../$1\" \"${2:-origin/main}\" && git -C \"../$1\" push --set-upstream origin \"$1\"; }; f"
+  wc = "! f(){ PROJ=$(basename \"${1%/}\" .git); [ -n \"$1\" ] && [ -n \"$PROJ\" ] || { echo 'usage: git wc <url>' >&2; return 1; }; REFS=$(git ls-remote --heads \"$1\") || return 1; if echo \"$REFS\" | grep -q 'refs/heads/main$'; then BRANCH=main; elif echo \"$REFS\" | grep -q 'refs/heads/master$'; then BRANCH=master; elif echo \"$REFS\" | grep -q 'refs/heads/trunk$'; then BRANCH=trunk; else BRANCH=$PROJ; fi; mkdir -p \"$PROJ\" && cd \"$PROJ\" || return 1; git clone \"$1\" \"$BRANCH\"; }; f"
   wclone = "! git wc"
   wi = "! f(){ mkdir $1; mkdir $1/main; cd $1/main; git init --initial-branch=main; }; f"
   winit = "! git wi"
-  wsc = "! f(){ PROJ=$(printf $1 | sed -e 's|.*/||' | sed -e 's|.git||'); mkdir $PROJ; cd $PROJ; if git ls-remote $1 | grep -q "main"; then BRANCH="main"; elif git ls-remote $1 | grep -q "master"; then BRANCH="master"; elif git ls-remote $1 | grep -q "trunk"; then BRANCH="trunk"; fi; git clone --depth=1 --single-branch $1 $BRANCH; }; f"
+  wsc = "! f(){ PROJ=$(basename \"${1%/}\" .git); [ -n \"$1\" ] && [ -n \"$PROJ\" ] || { echo 'usage: git wsc <url>' >&2; return 1; }; REFS=$(git ls-remote --heads \"$1\") || return 1; if echo \"$REFS\" | grep -q 'refs/heads/main$'; then BRANCH=main; elif echo \"$REFS\" | grep -q 'refs/heads/master$'; then BRANCH=master; elif echo \"$REFS\" | grep -q 'refs/heads/trunk$'; then BRANCH=trunk; else BRANCH=$PROJ; fi; mkdir -p \"$PROJ\" && cd \"$PROJ\" || return 1; git clone --depth=1 --single-branch \"$1\" \"$BRANCH\"; }; f"
   wshallow = "! git wsc"
-  wd = "! f(){ git wr $1; git bd $(printf $1 | sed 's|../||' | sed 's|/||'); }; f"
+  wd = "! f(){ B=${1%/}; B=${B#../}; git worktree remove \"../$B\" && git branch -d \"$B\"; }; f"
   wdel = "! git wd"
 
 
@@ -200,3 +201,7 @@
 
 [rerere]
 	enabled = true
+
+; must stay below [core] so it overrides core.sshCommand
+[includeIf "gitdir:~/school/git/"]
+	path = ~/.gitconfig-school
