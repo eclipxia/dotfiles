@@ -9,7 +9,9 @@ set number relativenumber
 set noswapfile
 set ignorecase smartcase
 set hlsearch incsearch
-set clipboard=unnamed
+" nvim leaves 'clipboard' unset, so y/d/p stay in vim registers
+set scrolloff=5
+set timeoutlen=500
 
 " ---- core (keymaps.lua) ---------------------------------------------------
 nnoremap <C-d> <C-d>zz
@@ -24,6 +26,10 @@ vnoremap K :m '<-2<CR>gv=gv
 nnoremap <leader>w :w<CR>
 nnoremap <leader>q :q<CR>
 nnoremap <leader>bd :bd!<CR>
+
+" command mode shortcut
+nnoremap <C-;> :
+vnoremap <C-;> :
 
 " split navigation
 nnoremap <C-h> <C-w>h
@@ -57,6 +63,17 @@ nnoremap ]d :vsc View.NextError<CR>
 nnoremap [d :vsc View.PreviousError<CR>
 nnoremap <leader>oi :vsc Edit.RemoveAndSort<CR>
 
+" extract (jdtls/csharp: <leader>em) (?)
+vnoremap <leader>em :vsc Refactor.ExtractMethod<CR>
+
+" new file / folder (<leader>nf, <leader>nd) (?)
+nnoremap <leader>nf :vsc File.AddNewItem<CR>
+nnoremap <leader>nd :vsc Project.NewFolder<CR>
+
+" tests (<leader>tc / tm) (?)
+nnoremap <leader>tc :vsc TestExplorer.RunAllTestsInContext<CR>
+nnoremap <leader>tm :vsc TestExplorer.RunAllTestsInContext<CR>
+
 " format (conform.lua)
 nnoremap <leader>f :vsc Edit.FormatDocument<CR>
 vnoremap <leader>f :vsc Edit.FormatSelection<CR>
@@ -72,10 +89,14 @@ nnoremap <leader>fb :vsc Window.ShowEzMDIFileList<CR>
 nnoremap <leader>ws :vsc Edit.GoToSymbol<CR>
 nnoremap <leader>ft :vsc View.TaskList<CR>
 nnoremap <leader>re :registers<CR>
+nnoremap <leader>fh :vsc Help.ViewHelp<CR>
+nnoremap <leader>fc :vsc Team.Git.ViewHistory<CR>
+nnoremap <leader>nh :vsc View.Output<CR>
 
 " ---- nvim-tree / toggleterm / undotree -----------------------------------
 nnoremap <leader>e :vsc View.SolutionExplorer<CR>
 nnoremap <leader>t :vsc View.Terminal<CR>
+nnoremap <leader>u :vsc Edit.Undo<CR>
 
 " ---- git (fugitive / gitsigns) -------------------------------------------
 nnoremap <leader>gs :vsc View.GitWindow<CR>
