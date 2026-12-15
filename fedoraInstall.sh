@@ -106,6 +106,13 @@ elif [[ ! -d ~/.sdkman ]]; then
   curl -s "https://get.sdkman.io?rcupdate=false" | bash
 fi
 
+# jenv (not packaged for Fedora; .zshrc adds ~/.jenv/bin to PATH)
+if (( DRY_RUN )); then
+  log "[dry-run] install jenv"
+elif [[ ! -d ~/.jenv ]]; then
+  git clone --depth 1 https://github.com/jenv/jenv.git ~/.jenv
+fi
+
 # Starship prompt, installed to ~/.local/bin (no sudo)
 if (( DRY_RUN )); then
   log "[dry-run] install starship"
